@@ -23,6 +23,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .glass{background:rgba(255,255,255,.93);border:1px solid var(--edge);box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(0,0,0,.1)}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.glass{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:520px){.tr{top:72px!important;right:auto!important;left:20px!important}}
 </style>
 </head>
 <body>
@@ -68,6 +69,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .tr{top:18px;right:20px;display:flex;gap:4px;padding:5px;border-radius:999px}
 .tr button{padding:9px 16px;min-height:40px;border-radius:999px;font-size:14px;font-weight:500;color:var(--sub);transition:.25s}
 .tr .pr{color:var(--ink)}.tr .pr::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--shu);margin-right:8px;vertical-align:2px}
+.tr .xl{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;border-radius:999px;font-size:17px;color:var(--sub);text-decoration:none;transition:.25s}.tr .xl:hover{color:var(--ink);background:rgba(0,0,0,.04)}
 .tr button:hover{color:var(--ink);background:rgba(0,0,0,.04)}
 .bot{position:fixed;z-index:20;left:20px;right:20px;bottom:20px;display:flex;align-items:flex-end;gap:12px;pointer-events:none}
 .bot>*{pointer-events:auto}
@@ -96,13 +98,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .hint.on{opacity:1}
 @media(max-width:1180px){.bl{display:none}}
 @media(max-width:980px){.br span{display:none}.br em{display:none}.br{border-radius:999px;padding:12px 18px}}
-@media(max-width:760px){.bl,.br{display:none}.bot{left:10px;right:10px;bottom:12px}.tl h1{font-size:28px}.tl p{font-size:16px}.tr button{padding:8px 11px;font-size:13px}.tr .lg{display:none}.tl{padding:8px 14px 7px}.tl h1{font-size:24px}}
+@media(max-width:760px){.bl,.br{display:none}.bot{left:10px;right:10px;bottom:12px}.tl h1{font-size:28px}.tl p{font-size:16px}.tr button{padding:8px 11px;font-size:13px}.tr .lg{display:none}.tr .xl{min-width:34px;min-height:34px;font-size:15px}.tl{padding:8px 14px 7px}.tl h1{font-size:24px}}
 </style>
 <header class="ui tl glass"><h1>Chocobanana3</h1><p>Photo　2022 – 2026</p></header>
 <nav class="ui tr glass" aria-label="表示の切り替え">
   <button class="pr" id="pre-btn"><span class="lg">Lightroom </span>Presets</button>
   <button id="jr-btn">Journal</button>
   <button id="about-btn">About</button>
+  <a class="xl" href="https://x.com/choco3_photo" target="_blank" rel="noopener" aria-label="X（写真）@choco3_photo" title="X @choco3_photo">𝕏</a>
 </nav>
 <div class="bot">
 <div class="bl glass"><b id="cnt">0</b>frames<br>ドラッグ・スクロールで移動</div>
@@ -130,7 +133,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     <h2>About</h2>
     <p>ふだんは MV・PV・VJ などの映像をつくっています。一日中動く画と向き合ったあと、立ち止まった一枚を撮りに出かけるのが、いちばんの気分転換です。</p>
     <p>決まりごとは作らず、そのとき気になった光や街の表情を残しています。</p>
-    <div class="links"><a href="https://chocobanana3.works">映像の仕事を見る ↗</a><a href="https://x.com/choco3_eizo">X @choco3_eizo ↗</a></div>
+    <div class="links"><a href="https://chocobanana3.works">映像の仕事を見る ↗</a><a href="https://x.com/choco3_photo" target="_blank" rel="noopener">X 写真 @choco3_photo ↗</a><a href="https://x.com/choco3_eizo" target="_blank" rel="noopener">X 映像 @choco3_eizo ↗</a></div>
   </div>
 </div>
 
