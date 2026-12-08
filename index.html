@@ -266,6 +266,43 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .lb .ctl button:hover{background:rgba(0,0,0,.05)}
 @media(max-width:600px){.lb .kb{display:none}.lb .meta{flex-direction:column;align-items:flex-start}}
 .lb .top{position:absolute;top:22px;left:max(4vw,16px);right:max(4vw,16px);display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+/* ---- 編集モード（?edit で開いたときだけ） ---- */
+.ed-open{position:fixed;left:50%;top:20px;translate:-50% 0;z-index:30;padding:10px 20px;border-radius:999px;font:500 14px var(--jp);letter-spacing:.1em;color:#fff;background:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.ed-open b{color:#F2C14E;margin-right:6px}
+.ed{position:fixed;inset:0;z-index:90;background:rgba(255,255,255,.97);display:none;flex-direction:column}
+.ed.on{display:flex}
+.ed-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:18px 24px 14px;border-bottom:1px solid var(--line)}
+.ed-h h2{margin:0 8px 0 0;font:500 20px var(--jp);letter-spacing:.12em}
+.ed-h h2 small{display:block;font:400 12px var(--jp);color:var(--sub);letter-spacing:.06em;margin-top:4px}
+.ed-f{display:flex;gap:6px}
+.ed-f button,.ed-b button{min-height:40px;padding:8px 16px;border-radius:999px;font:500 14px var(--jp);letter-spacing:.06em;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.ed-f button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ed-b{display:flex;gap:8px;margin-left:auto;align-items:center}
+.ed-b .pub{background:var(--shu);border-color:var(--shu);color:#fff}
+.ed-b .pub:disabled{opacity:.4}
+.ed-b .x{width:40px;padding:0;font-size:18px}
+.ed-st{font:400 13px var(--jp);color:var(--sub);letter-spacing:.04em}
+.ed-st.ok{color:#2E7D4F}.ed-st.ng{color:var(--shu)}
+.ed-g{flex:1;overflow:auto;padding:16px 24px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-content:start}
+.ed-t{position:relative;height:0;padding-top:100%;border-radius:12px;overflow:hidden;background:#F2F2F2;cursor:pointer;outline:3px solid transparent;outline-offset:-3px;transition:outline-color .2s}
+.ed-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:opacity .2s}
+.ed-t:not(.f) img{opacity:.72}
+.ed-t.f{outline-color:#F2C14E}
+.ed-t i{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:18px;background:rgba(255,255,255,.88);color:#BBB}
+.ed-t.f i{background:#F2C14E;color:#fff}
+.ed-t.c::after{content:"変更";position:absolute;left:8px;top:8px;padding:3px 8px;border-radius:999px;font:500 11px var(--jp);background:var(--shu);color:#fff}
+.ed-t span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;font:400 12px var(--jp);color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-k{position:fixed;inset:0;z-index:95;display:none;place-items:center;background:rgba(0,0,0,.35);padding:16px}
+.ed-k.on{display:grid}
+.ed-k>div{width:min(560px,100%);background:#fff;border-radius:20px;padding:26px 28px;font:400 14px/1.8 var(--jp);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.ed-k h3{margin:0 0 10px;font:500 18px var(--jp);letter-spacing:.08em}
+.ed-k ol{margin:8px 0 14px;padding-left:20px}
+.ed-k input{width:100%;padding:12px 14px;border:1px solid #CCC;border-radius:10px;font:400 14px monospace;margin:6px 0 14px}
+.ed-k .r{display:flex;gap:8px;justify-content:flex-end}
+.ed-k button{min-height:40px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font:500 14px var(--jp)}
+.ed-k .go{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ed-k a{color:var(--shu)}
+@media(max-width:600px){.ed-h{padding:14px 14px 10px}.ed-g{padding:12px 14px 30px;grid-template-columns:repeat(3,1fr);gap:6px}.ed-b{margin-left:0;width:100%;flex-wrap:wrap}.ed-t i{width:28px;height:28px;font-size:15px}.ed-t span{display:none}}
 </style>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="写真ビューア">
   <div class="top"><span id="lb-n"></span><span class="kb">← → で移動 · Esc で閉じる</span></div>
@@ -661,6 +698,94 @@ ready.then(()=>{readyDone=true;dims();moveInd();x=Math.round(innerWidth/2-PX*2.5
   setTimeout(()=>document.querySelectorAll(".ph").forEach(p=>p.style.transitionDelay=""),3200);
   if(!calm){hintT=setTimeout(()=>{$("#hint").classList.add("on");hintT=setTimeout(hideHint,2600)},1800)}
   requestAnimationFrame(tick)});
+
+/* ---- 編集モード：photo.chocobanana3.works/?edit で開いたときだけ動く ----
+   ・写真を一覧で見て、★をつけたり外したりできる（変更はこのブラウザに一時保存）
+   ・「公開する」で GitHub の photos.js を直接書き換え → 1〜2分で全員に反映
+   ・合鍵（GitHubのトークン）はこのブラウザの中だけに保存。サイトのファイルには入らない */
+(function(){
+  if(!/[?&]edit\b/.test(location.search))return;
+  const GH={owner:"chocobanana3",repo:"chocobanana3-photo",branch:"main",path:"photos.js"};
+  const KP="c3_edit_pending",KT="c3_gh_token";
+  const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+  const orig=new Map(ALL.map(p=>[p.src,p.fav]));
+  let pend=store.get(KP,{});
+  for(const s in pend)if(!orig.has(s))delete pend[s];
+  const apply=()=>{for(const p of ALL)p.fav=(p.src in pend)?pend[p.src]:orig.get(p.src)};
+  apply();
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  document.body.insertAdjacentHTML("beforeend",`
+  <button class="ed-open" id="ed-open"><b>★</b>編集モード</button>
+  <div class="ed" id="ed" role="dialog" aria-label="編集モード">
+    <div class="ed-h">
+      <h2>お気に入りの編集<small>写真を押すと ★ がつく／外れる</small></h2>
+      <div class="ed-f"><button data-f="all" aria-pressed="true">すべて</button><button data-f="fav" aria-pressed="false">★ のみ</button><button data-f="no" aria-pressed="false">★ なし</button></div>
+      <div class="ed-b"><span class="ed-st" id="ed-st"></span><button id="ed-undo">変更を取り消す</button><button class="pub" id="ed-pub">公開する</button><button class="x" id="ed-x" aria-label="閉じる">×</button></div>
+    </div>
+    <div class="ed-g" id="ed-g"></div>
+  </div>
+  <div class="ed-k" id="ed-k"><div>
+    <h3>最初に1回だけ：GitHub の合鍵を登録</h3>
+    「公開する」でサイトを書き換えるための合鍵（トークン）です。このブラウザの中だけに保存されます。
+    <ol>
+      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub のトークン作成ページ</a>を開く</li>
+      <li>Token name に「photo-edit」、Expiration は好きな期限</li>
+      <li>Repository access →「Only select repositories」→ <b>chocobanana3-photo</b> を選ぶ</li>
+      <li>Permissions →「Contents」を <b>Read and write</b> にする</li>
+      <li>「Generate token」を押して、出てきた文字列をコピー</li>
+    </ol>
+    <input id="ed-tok" type="password" placeholder="github_pat_… をここに貼り付け" autocomplete="off">
+    <div class="r"><button id="ed-kc">やめる</button><button class="go" id="ed-ks">保存して公開</button></div>
+  </div></div>`);
+
+  const ed=$("#ed"),g=$("#ed-g"),st=$("#ed-st");let filt="all";
+  const changed=()=>Object.keys(pend).filter(s=>pend[s]!==orig.get(s));
+  function status(msg,cls){st.className="ed-st"+(cls?" "+cls:"");st.textContent=msg??(()=>{const n=changed().length,f=ALL.filter(p=>p.fav>0).length;return `★ ${f}枚`+(n?`　未公開の変更 ${n}件`:"")})();$("#ed-pub").disabled=!changed().length}
+  function draw(){
+    const L=ALL.filter(p=>filt==="all"||(filt==="fav"?p.fav>0:!(p.fav>0)));
+    g.innerHTML=L.map(p=>`<div class="ed-t${p.fav>0?" f":""}${p.src in pend&&pend[p.src]!==orig.get(p.src)?" c":""}" data-s="${esc(p.src)}"><img loading="lazy" src="${esc(thumbOf(p.src))}" data-full="${esc(p.src)}" alt=""><i>★</i><span>${esc(p.title||"")}</span></div>`).join("");
+    status()}
+  g.addEventListener("click",e=>{const t=e.target.closest(".ed-t");if(!t)return;const s=t.dataset.s,p=ALL.find(q=>q.src===s);
+    const nv=p.fav>0?0:(orig.get(s)>0?orig.get(s):1);
+    if(nv===orig.get(s))delete pend[s];else pend[s]=nv;store.set(KP,pend);p.fav=nv;
+    t.classList.toggle("f",nv>0);t.classList.toggle("c",s in pend);status()});
+  ed.querySelector(".ed-f").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.f;ed.querySelectorAll(".ed-f button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw();g.scrollTop=0});
+  function refreshFav(){ /* 閉じたとき、お気に入りタブを開いていたら並べ直す */
+    if(cat!=="Fav")return;const fb=catBtns().find(b=>b.dataset.c==="Fav");if(!fb)return;cat="All";busy=false;fb.click()}
+  $("#ed-open").onclick=()=>{draw();ed.classList.add("on")};
+  $("#ed-x").onclick=()=>{ed.classList.remove("on");refreshFav()};
+  $("#ed-undo").onclick=()=>{if(!changed().length)return;if(!confirm("未公開の変更をすべて取り消しますか？"))return;pend={};store.del(KP);apply();draw()};
+
+  /* 公開：GitHub の photos.js の fav: の数字だけを書き換える */
+  const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+  const b64e=s=>{const u=new TextEncoder().encode(s);let b="";for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)};
+  const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  async function publish(){
+    const tok=store.get(KT,"");if(!tok){$("#ed-k").classList.add("on");$("#ed-tok").focus();return}
+    const ch=changed();if(!ch.length)return;
+    $("#ed-pub").disabled=true;status("公開しています…");
+    const api=`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`,H={Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"};
+    try{
+      const r=await fetch(api+"?ref="+GH.branch+"&t="+Date.now(),{headers:H,cache:"no-store"});
+      if(r.status===401||r.status===403||r.status===404){store.del(KT);throw new Error("合鍵が使えませんでした。もう一度登録してください")}
+      if(!r.ok)throw new Error("GitHub から読み込めませんでした（"+r.status+"）");
+      const j=await r.json();let txt=b64d(j.content),miss=0;
+      for(const s of ch){const v=pend[s];const re=new RegExp('^(.*src\\s*:\\s*"'+reEsc(s)+'".*)$',"m");const m=txt.match(re);if(!m){miss++;continue}
+        let line=m[1];line=/fav\s*:\s*\d+/.test(line)?line.replace(/fav\s*:\s*\d+/,"fav:"+v):line.replace(/\s*}\s*,?\s*$/,a=>`, fav:${v} `+a.trim());txt=txt.replace(m[1],line)}
+      const n=ch.length-miss;
+      const w=await fetch(api,{method:"PUT",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({message:`お気に入りを更新（${n}件）`,content:b64e(txt),sha:j.sha,branch:GH.branch})});
+      if(w.status===409)throw new Error("ほかの変更とぶつかりました。少し待ってもう一度押してください");
+      if(!w.ok)throw new Error(w.status===403||w.status===404?"合鍵に書き込みの許可がありません（Contents を Read and write に）":"書き込みに失敗しました（"+w.status+"）");
+      for(const s of ch){orig.set(s,pend[s]);delete pend[s]}store.set(KP,pend);draw();
+      status(`公開しました（${n}件）。1〜2分で全員に反映されます`+(miss?`／${miss}件は見つからず`:""),"ok");
+    }catch(e){status(e.message||"公開できませんでした","ng");$("#ed-pub").disabled=!changed().length}
+  }
+  $("#ed-pub").onclick=publish;
+  $("#ed-kc").onclick=()=>$("#ed-k").classList.remove("on");
+  $("#ed-ks").onclick=()=>{const v=$("#ed-tok").value.trim();if(!v)return;store.set(KT,v);$("#ed-tok").value="";$("#ed-k").classList.remove("on");publish()};
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&ed.classList.contains("on")&&!$("#ed-k").classList.contains("on")){ed.classList.remove("on");refreshFav()}});
+})();
 }
 </script>
 </body>
