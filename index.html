@@ -209,6 +209,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .pre .pgg{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;aspect-ratio:1;max-height:calc(100dvh - 160px);text-decoration:none}
 .pre .pgg figure{margin:0;overflow:hidden;border-radius:10px;background:#EEECE7;position:relative}
 .pre .pgg figure:first-child{grid-column:span 2;grid-row:span 2}
+.pre .pgg[data-n="1"]{grid-template-columns:1fr;grid-template-rows:1fr}.pre .pgg[data-n="1"] figure:first-child{grid-column:auto;grid-row:auto}
+.pre .pgg[data-n="2"]{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.pre .pgg[data-n="2"] figure:first-child{grid-column:auto;grid-row:auto}
+.pre .pgg[data-n="3"]{grid-template-columns:1fr 1fr;grid-template-rows:2fr 1fr}.pre .pgg[data-n="3"] figure:first-child{grid-column:span 2;grid-row:auto}
+.pre .pgg[data-n="4"]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}.pre .pgg[data-n="4"] figure:first-child{grid-column:auto;grid-row:auto}
+.pre .pgg[data-n="5"]{grid-template-columns:1fr 1fr;grid-template-rows:1.4fr 1fr 1fr}.pre .pgg[data-n="5"] figure:first-child{grid-column:span 2;grid-row:auto}
 .pre .pgg img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .pre .pgg:hover img{transform:scale(1.03)}
 .pre .pgg figure.in{animation:pgIn .9s cubic-bezier(.2,.8,.2,1) both}
@@ -669,7 +674,7 @@ function setVol(i,anim=true){if(i===pv||!PS[i])return;pv=i;const v=PS[i],grid=$(
   document.querySelectorAll("#pg-tabs button").forEach(b=>b.setAttribute("aria-selected",+b.dataset.v===i));
   document.querySelectorAll("#pre-list a").forEach(a=>a.classList.toggle("cur",+a.dataset.v===i));
   $("#pg-note").textContent=v.note||"";grid.href=v.url;grid.target="_blank";grid.rel="noopener";grid.setAttribute("aria-label",v.name+" の作例をひらく");
-  const fill=()=>{grid.innerHTML=v.photos.slice(0,6).map((src,k)=>`<figure class="${anim?"in":""}" style="animation-delay:${k*70}ms"><img src="${thumbOf(src)}" data-full="${src}" alt="" decoding="async"></figure>`).join("")};
+  const fill=()=>{grid.dataset.n=Math.min(6,v.photos.length);grid.innerHTML=v.photos.slice(0,6).map((src,k)=>`<figure class="${anim?"in":""}" style="animation-delay:${k*70}ms"><img src="${thumbOf(src)}" data-full="${src}" alt="" decoding="async"></figure>`).join("")};
   clearTimeout(pgTimer);const old=grid.querySelectorAll("figure");
   if(anim&&old.length){old.forEach((f,k)=>{f.classList.remove("in");f.style.animationDelay=k*25+"ms";f.classList.add("out")});pgTimer=setTimeout(fill,260)}else fill()}
 $("#pg-tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setVol(+b.dataset.v)});
